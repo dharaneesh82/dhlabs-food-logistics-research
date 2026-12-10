@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DHLabs F&B Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eceff3;
+      --panel: #ffffff;
+      --ink: #1a1f26;
+      --muted: #5c6672;
+      --line: #d2d8e0;
+      --accent: #0b6e4f;
+      --accent-soft: #e6f4ef;
+      --warn: #8a5a00;
+      --warn-soft: #fff3dd;
+      --danger: #9b2c2c;
+      --danger-soft: #fde8e8;
+      --info: #1e4d7b;
+      --info-soft: #e8f0f8;
+      --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+      --radius: 10px;
+      --font: "IBM Plex Sans", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; text-align: left; }
+    a { color: var(--accent); }
+    .app { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+    .crumb {
+      display: flex; flex-wrap: wrap; gap: .35rem; align-items: center;
+      font-size: .85rem; color: var(--muted); margin-bottom: 1rem;
+    }
+    .crumb button { color: var(--accent); font-weight: 600; }
+    .crumb button:hover { text-decoration: underline; }
+    .crumb .sep { opacity: .5; }
+
+    h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: .35rem; }
+    h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: .75rem; }
+    .sub { color: var(--muted); font-size: .95rem; margin-bottom: 1.1rem; max-width: 62ch; }
+
+    .path-steps {
+      display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
+      margin-bottom: 1.25rem; padding: .75rem .85rem;
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      font-size: .88rem; color: var(--muted);
+    }
+    .path-steps strong { color: var(--ink); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: .75rem;
+    }
+    .grid.dense { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1rem;
+      width: 100%;
+      transition: border-color .15s, transform .15s;
+    }
+    button.card:hover, button.card:focus-visible {
+      border-color: #9ab0c0;
+      transform: translateY(-1px);
+      outline: 2px solid rgba(11,110,79,.25);
+      outline-offset: 1px;
+    }
+    .card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .35rem; }
+    .card p { color: var(--muted); font-size: .9rem; }
+    .card .meta { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .7rem; }
+    .card .arrow { margin-top: .8rem; font-size: .82rem; font-weight: 650; color: var(--accent); }
+
+    .tag {
+      display: inline-block;
+      font-size: .68rem; font-weight: 700; letter-spacing: .03em;
+      text-transform: uppercase; padding: .18rem .4rem; border-radius: 4px;
+    }
+    .t-top { background: var(--accent-soft); color: var(--accent); }
+    .t-phase { background: var(--warn-soft); color: var(--warn); }
+    .t-later { background: #eef1f4; color: var(--muted); }
+    .t-man { background: var(--danger-soft); color: var(--danger); }
+    .t-mix { background: var(--warn-soft); color: var(--warn); }
+    .t-auto { background: var(--accent-soft); color: var(--accent); }
+    .t-info { background: var(--info-soft); color: var(--info); }
+    .t-unk { background: #eef1f4; color: var(--muted); }
+
+    .score { font-family: var(--mono); font-size: .9rem; font-weight: 500; color: var(--ink); }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.1rem 1.15rem;
+      margin-bottom: .85rem;
+    }
+    .kv { display: grid; gap: .65rem; }
+    .kv .row {
+      display: grid; grid-template-columns: 140px 1fr; gap: .5rem;
+      padding-bottom: .55rem; border-bottom: 1px solid #eef1f4;
+      font-size: .92rem;
+    }
+    .kv .row:last-child { border-bottom: 0; padding-bottom: 0; }
+    @media (max-width: 560px) { .kv .row { grid-template-columns: 1fr; } }
+    .kv .row b { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 650; }
+    .kv .row span, .kv .row p, .kv .row ul { color: var(--ink); }
+    .kv ul { padding-left: 1.1rem; display: grid; gap: .2rem; }
+
+    .links { display: grid; gap: .4rem; margin-top: .35rem; }
+    .links a {
+      display: block; padding: .55rem .65rem; border-radius: 6px;
+      background: #f5f7fa; border: 1px solid var(--line);
+      text-decoration: none; color: var(--ink); font-size: .88rem;
+      word-break: break-word;
+    }
+    .links a:hover { border-color: #9ab0c0; }
+    .links a small { display: block; color: var(--muted); font-size: .75rem; margin-top: .15rem; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .85rem; }
+    .chip {
+      padding: .4rem .7rem; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--panel); font-size: .82rem; font-weight: 650; color: var(--muted);
+    }
+    .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .search {
+      width: 100%; margin-bottom: .85rem; padding: .7rem .85rem;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+      font: inherit;
+    }
+
+    .empty {
+      padding: 1.5rem; text-align: center; color: var(--muted);
+      border: 1px dashed var(--line); border-radius: var(--radius); background: var(--panel);
+    }
+
+    .hint {
+      font-size: .82rem; color: var(--muted); margin-top: 1rem;
+      padding: .65rem .75rem; background: var(--warn-soft); border-radius: 6px;
+    }
+
+    .fit-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: .65rem;
+      margin: .85rem 0 1rem;
+    }
+    .fit-tile {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      padding: .85rem .9rem;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      min-height: 110px;
+    }
+    .fit-tile .flabel {
+      display: inline-block;
+      font-size: .68rem; font-weight: 750; letter-spacing: .05em;
+      text-transform: uppercase; margin-bottom: .45rem;
+      padding: .15rem .4rem; border-radius: 4px;
+    }
+    .fit-tile .fbody { font-size: .9rem; color: var(--ink); line-height: 1.4; }
+    .fit-tile.tone-man { border-left: 4px solid var(--danger); background: #fff8f8; }
+    .fit-tile.tone-man .flabel { background: var(--danger-soft); color: var(--danger); }
+    .fit-tile.tone-fit { border-left: 4px solid var(--accent); background: #f3faf7; }
+    .fit-tile.tone-fit .flabel { background: var(--accent-soft); color: var(--accent); }
+    .fit-tile.tone-why { border-left: 4px solid var(--info); background: #f4f8fc; }
+    .fit-tile.tone-why .flabel { background: var(--info-soft); color: var(--info); }
+    .fit-tile.tone-info { border-left: 4px solid #6b7280; background: #f7f8fa; }
+    .fit-tile.tone-info .flabel { background: #eef1f4; color: var(--muted); }
+    .fit-tile.tone-no { border-left: 4px solid #9b2c2c; background: #faf5f5; }
+    .fit-tile.tone-no .flabel { background: var(--danger-soft); color: var(--danger); }
+
+    .uc-preview { display: grid; gap: .35rem; margin-top: .55rem; }
+    .uc-preview .rowline {
+      display: grid; grid-template-columns: 72px 1fr; gap: .35rem;
+      font-size: .8rem; line-height: 1.35;
+    }
+    .uc-preview .rowline b {
+      color: var(--muted); font-size: .68rem; text-transform: uppercase;
+      letter-spacing: .03em; padding-top: .1rem;
+    }
+    .one-liner {
+      font-size: 1.05rem; font-weight: 600; color: var(--ink);
+      margin: .55rem 0 0.85rem; max-width: 60ch;
+    }
+    .line-moment {
+      font-family: var(--mono); font-size: .78rem; color: var(--info);
+      margin-bottom: .5rem;
+    }
+
+    .topbar {
+      display: flex; justify-content: flex-end; align-items: center;
+      gap: .55rem; margin-bottom: .85rem; flex-wrap: wrap;
+    }
+    .topbar label {
+      font-size: .78rem; font-weight: 650; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .topbar select {
+      font: inherit; font-size: .9rem; font-weight: 600;
+      padding: .45rem .7rem; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+      min-width: 180px; box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+
+  <script src="./data.js"></script>
+  <script src="./companies.js"></script>
+  <script src="./usecases.js"></script>
+  <script src="./demotalk.js"></script>
+  <script src="./logistics-data.js"></script>
+  <script src="./logistics-companies.js"></script>
+  <script src="./logistics-usecases.js"></script>
+  <script src="./logistics-demotalk.js"></script>
+  <script src="./categories.js"></script>
+  <script>
+    let DATA = window.DHLABS_DATA;
+    let COMPANIES = window.DHLABS_COMPANIES || [];
+    let UC = window.DHLABS_USECASES;
+    let TALK = window.DHLABS_DEMOTALK || {};
+    let PITCH = window.DHLABS_INDUSTRY_PITCH || {};
+    let activeCategory = window.DHLABS_DEFAULT_CATEGORY || "food";
+    let CAT = window.DHLABS_CATEGORIES[activeCategory];
+
+    function applyCategory(id) {
+      const next = window.DHLABS_CATEGORIES[id];
+      if (!next) return;
+      activeCategory = id;
+      CAT = next;
+      DATA = window[next.dataKey];
+      COMPANIES = window[next.companiesKey] || [];
+      UC = window[next.usecasesKey];
+      TALK = window[next.demotalkKey] || {};
+      PITCH = window[next.pitchKey] || {};
+      document.title = next.ui.docTitle;
+      coFilter = { rev: "all", auto: "all", q: "" };
+      view = { page: "home" };
+      render();
+    }
+
+    function categoryBar() {
+      const opts = Object.values(window.DHLABS_CATEGORIES)
+        .map(
+          (c) =>
+            `<option value="${c.id}" ${c.id === activeCategory ? "selected" : ""}>${c.label}</option>`
+        )
+        .join("");
+      return `
+        <div class="topbar">
+          <label for="catSelect">Category</label>
+          <select id="catSelect" aria-label="Research category">${opts}</select>
+        </div>`;
+    }
+
+    function bindCategory(root) {
+      const sel = root.querySelector("#catSelect");
+      if (!sel) return;
+      sel.addEventListener("change", () => applyCategory(sel.value));
+    }
+
+    /** Router: home | why | overall-uc | industry | market | ops | step | companies | company | videos | uc-list | uc */
+    let view = { page: "home" };
+    let coFilter = { rev: "all", auto: "all", q: "" };
+
+    const $ = (sel, el = document) => el.querySelector(sel);
+    const app = () => $("#app");
+
+    function go(next) {
+      view = next;
+      window.scrollTo(0, 0);
+      render();
+    }
+
+    function industryById(id) {
+      return DATA.industries.find((i) => i.id === id);
+    }
+
+    function companyById(id) {
+      return COMPANIES.find((c) => c.id === id);
+    }
+
+    function priorityTag(p) {
+      if (p === "Top 3" || p === "HIGH") return "t-top";
+      if (p === "Phase 2" || p === "MEDIUM") return "t-phase";
+      return "t-later";
+    }
+
+    function ucPriorityTag(p) {
+      if (p === "HIGH") return "t-top";
+      if (p === "MEDIUM") return "t-phase";
+      return "t-later";
+    }
+
+    function indUse(id) {
+      return UC.byIndustry[id];
+    }
+
+    function talkFor(id) {
+      return TALK[id] || null;
+    }
+
+    function mergeUC(u) {
+      if (!u) return null;
+      const t = talkFor(u.id) || {};
+      return {
+        ...u,
+        oneLiner: t.oneLiner || u.oneLiner || u.manualProblem || u.whyLow || u.whyMedium || "",
+        operationToday: t.operationToday || u.operationToday || u.manualProblem || "",
+        whereRobotFits: t.whereRobotFits || u.whereFits || u.whereRobotFits || "",
+        whyRobotFits: t.whyRobotFits || u.whyHigh || u.whyMedium || u.whyLow || u.robotFitDetail || "",
+        robotDoes: t.robotDoes || u.robotDoes || "",
+        sayThis: t.sayThis || u.sayThis || "",
+        proofPoint: t.proofPoint || u.proofPoint || u.evidence || "",
+        notOurJob: t.notOurJob || u.notOurJob || "",
+        lineMoment: t.lineMoment || u.lineMoment || "",
+      };
+    }
+
+    function tile(tone, label, body) {
+      if (!body) return "";
+      return `<div class="fit-tile tone-${tone}"><span class="flabel">${label}</span><div class="fbody">${body}</div></div>`;
+    }
+
+    /** Full demo board for a use case */
+    function fitBoard(u) {
+      const m = mergeUC(u);
+      if (!m) return "";
+      return `
+        ${m.lineMoment ? `<div class="line-moment">LINE · ${m.lineMoment}</div>` : ""}
+        ${m.oneLiner ? `<p class="one-liner">${m.oneLiner}</p>` : ""}
+        <div class="fit-board">
+          ${tile("man", "Operation today", m.operationToday)}
+          ${tile("fit", "Where our robot fits", m.whereRobotFits)}
+          ${tile("why", "Why the robot fits", m.whyRobotFits)}
+          ${tile("fit", "What the robot does", m.robotDoes)}
+          ${tile("info", "Proof / evidence", m.proofPoint)}
+          ${tile("no", "Not our job", m.notOurJob)}
+        </div>`;
+    }
+
+    /** Compact preview inside a clickable card */
+    function ucCardPreview(u) {
+      const m = mergeUC(u);
+      return `
+        <div class="uc-preview">
+          <div class="rowline"><b>Today</b><span>${(m.operationToday || "").slice(0, 90)}${(m.operationToday || "").length > 90 ? "…" : ""}</span></div>
+          <div class="rowline"><b>Fits</b><span>${(m.whereRobotFits || "").slice(0, 90)}${(m.whereRobotFits || "").length > 90 ? "…" : ""}</span></div>
+          <div class="rowline"><b>Why</b><span>${(m.whyRobotFits || "").slice(0, 90)}${(m.whyRobotFits || "").length > 90 ? "…" : ""}</span></div>
+        </div>`;
+    }
+
+    function industryPitchBoard(id) {
+      const p = PITCH[id];
+      if (!p) return "";
+      return `
+        <div class="panel">
+          <h2>${p.demoTitle}</h2>
+          <div class="fit-board">
+            ${p.cards.map((c) => tile(c.tone, c.label, c.text)).join("")}
+          </div>
+        </div>`;
+    }
+
+    function autoTag(s) {
+      const u = String(s || "").toUpperCase();
+      if (u.includes("MANUAL")) return "t-man";
+      if (u.includes("AUTO") && !u.includes("MIXED")) return "t-auto";
+      if (u.includes("PENDING") || u.includes("UNKNOWN") || u.includes("LIKELY")) return "t-unk";
+      return "t-mix";
+    }
+
+    function revTag(label) {
+      const map = { verified: "t-auto", estimated: "t-phase", dated: "t-man", range: "t-info", unknown: "t-unk" };
+      return map[label] || "t-unk";
+    }
+
+    function crumb(parts) {
+      return `<nav class="crumb">${parts
+        .map((p, i) => {
+          if (i === parts.length - 1) return `<span>${p.label}</span>`;
+          return `<button type="button" data-go='${JSON.stringify(p.go)}'>${p.label}</button><span class="sep">/</span>`;
+        })
+        .join("")}</nav>`;
+    }
+
+    function bindCrumb(root) {
+      root.querySelectorAll("[data-go]").forEach((btn) => {
+        btn.addEventListener("click", () => go(JSON.parse(btn.dataset.go)));
+      });
+    }
+
+    function bindCards(root) {
+      root.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => go(JSON.parse(btn.dataset.nav)));
+      });
+    }
+
+    /* ---------- HOME ---------- */
+    function renderHome() {
+      const ui = CAT.ui;
+      return `
+        ${crumb([{ label: "Home", go: { page: "home" } }])}
+        <h1>${ui.homeTitle}</h1>
+        <p class="sub">${ui.homeSub}</p>
+
+        <div class="path-steps">
+          <strong>Path:</strong>
+          <span>1. Why these industries</span>
+          <span>→</span>
+          <span>2. Overall robot use cases</span>
+          <span>→</span>
+          <span>3. Pick an industry</span>
+          <span>→</span>
+          <span>4. Use cases / operations / companies</span>
+        </div>
+
+        <h2>Start here (in order)</h2>
+        <div class="grid" style="margin-bottom:1.1rem;">
+          <button class="card" data-nav='${JSON.stringify({ page: "why" })}'>
+            <span class="tag t-info">Step 1</span>
+            <h3 style="margin-top:.4rem;">Why these industries</h3>
+            <p>${ui.step1CardSub}</p>
+            <div class="arrow">Open Step 1 →</div>
+          </button>
+          <button class="card" data-nav='${JSON.stringify({ page: "overall-uc" })}'>
+            <span class="tag t-top">Step 2</span>
+            <h3 style="margin-top:.4rem;">${ui.overallCardTitle}</h3>
+            <p>${ui.overallCardSub}</p>
+            <div class="arrow">Open Step 2 →</div>
+          </button>
+        </div>
+
+        <h2>${ui.step3Heading}</h2>
+        <div class="grid">
+          ${DATA.industries
+            .map(
+              (ind) => `
+            <button class="card" data-nav='${JSON.stringify({ page: "industry", id: ind.id })}'>
+              <div class="meta" style="margin-top:0;margin-bottom:.45rem;">
+                <span class="tag ${priorityTag(ind.priority)}">${ind.priority}</span>
+                <span class="score">${ind.score}/100</span>
+              </div>
+              <h3>${ind.name}</h3>
+              <p>${ind.products}</p>
+              <div class="arrow">Open industry →</div>
+            </button>`
+            )
+            .join("")}
+        </div>
+        <p class="hint">${COMPANIES.length} companies inside. On each industry page open: Use cases → Operations → Companies.</p>
+      `;
+    }
+
+    /* ---------- WHY ---------- */
+    function renderWhy() {
+      const w = DATA.whyTop3;
+      const allIds = [...w.selected.map((s) => s.id), ...w.deferred.map((s) => s.id)];
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: "Why these industries", go: { page: "why" } },
+        ])}
+        <h1>Why these industries</h1>
+        <p class="sub">${w.summary}</p>
+
+        <div class="panel">
+          <h2>Selection criteria</h2>
+          <ul style="padding-left:1.1rem;display:grid;gap:.35rem;color:var(--muted);">
+            ${w.criteria.map((c) => `<li>${c}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h2>How we differentiate</h2>
+          <ul style="padding-left:1.1rem;display:grid;gap:.3rem;color:var(--muted);font-size:.92rem;">
+            ${(UC.overallFood.differentiateHowWeWin || []).map((x) => `<li>${x}</li>`).join("")}
+          </ul>
+          <h2 style="margin-top:.9rem;">Manual gaps we fix first</h2>
+          <ul style="padding-left:1.1rem;display:grid;gap:.3rem;color:var(--muted);font-size:.92rem;">
+            ${(UC.overallFood.manualThingsWeFix || []).map((x) => `<li>${x}</li>`).join("")}
+          </ul>
+          <button class="chip" style="margin-top:.75rem;" data-nav='${JSON.stringify({ page: "overall-uc" })}'>${CAT.ui.openOverallChip}</button>
+        </div>
+
+        <h2>Start now — Top 3</h2>
+        <div class="grid">
+          ${w.selected
+            .map((s) => {
+              const ind = industryById(s.id);
+              const deep = indUse(s.id);
+              return `
+              <button class="card" data-nav='${JSON.stringify({ page: "industry", id: s.id })}'>
+                <span class="tag t-top">Top 3</span>
+                <h3 style="margin-top:.4rem;">${ind?.name || s.id}</h3>
+                <p>${deep?.whyWeChose || s.why}</p>
+                <div class="arrow">Open industry →</div>
+              </button>`;
+            })
+            .join("")}
+        </div>
+
+        <h2 style="margin-top:1.25rem;">Not first — why we wait</h2>
+        <div class="grid">
+          ${w.deferred
+            .map((s) => {
+              const ind = industryById(s.id);
+              const deep = indUse(s.id);
+              return `
+              <button class="card" data-nav='${JSON.stringify({ page: "industry", id: s.id })}'>
+                <span class="tag ${(CAT.ui.phase2Ids || []).includes(s.id) ? "t-phase" : "t-later"}">${ind?.priority || "Later"}</span>
+                <h3 style="margin-top:.4rem;">${ind?.name || s.id}</h3>
+                <p>${deep?.whyNotFirst || deep?.whyNotOthersYet || s.whyNotYet}</p>
+                <div class="arrow">Open industry →</div>
+              </button>`;
+            })
+            .join("")}
+        </div>
+
+        <div class="panel" style="margin-top:1rem;">
+          <h2>Per-industry “why choose”</h2>
+          <div class="kv">
+            ${allIds
+              .map((id) => {
+                const ind = industryById(id);
+                const deep = indUse(id);
+                if (!deep) return "";
+                return `<div class="row"><b>${ind?.name || id}</b><p>${deep.whyWeChose}${
+                  deep.whyNotFirst ? `<br><br><em>Why not first:</em> ${deep.whyNotFirst}` : ""
+                }</p></div>`;
+              })
+              .join("")}
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:1rem;">
+          <h2>Sources for this decision</h2>
+          <div class="links">
+            ${[...(w.sources || []), ...(UC.overallFood.sources || [])]
+              .map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${s.title}<small>${s.type || "source"} · ${s.url}</small></a>`)
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------- INDUSTRY ---------- */
+    function renderIndustry(id) {
+      const ind = industryById(id);
+      if (!ind) return `<p class="empty">Industry not found.</p>`;
+      const cos = COMPANIES.filter((c) => c.industry === id);
+      const manualish = cos.filter((c) => /MANUAL/i.test(c.automationOverall)).length;
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: ind.name, go: { page: "industry", id } },
+        ])}
+        <div class="meta" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.45rem;">
+          <span class="tag ${priorityTag(ind.priority)}">${ind.priority}</span>
+          <span class="score">Score ${ind.score}/100</span>
+        </div>
+        <h1>${ind.name}</h1>
+        <p class="sub">${ind.products}<br><span style="font-size:.85rem;">NAICS: ${ind.naics}</span></p>
+
+        ${industryPitchBoard(id)}
+
+        ${
+          indUse(id)
+            ? `<div class="panel"><h2>Why we chose this industry</h2>
+            <div class="fit-board">
+              ${tile("why", "Why choose", indUse(id).whyWeChose)}
+              ${indUse(id).whyNotFirst ? tile("no", "Why not first", indUse(id).whyNotFirst) : ""}
+              ${indUse(id).whyNotOthersYet && !indUse(id).whyNotFirst ? tile("info", "Why ahead of others", indUse(id).whyNotOthersYet) : ""}
+              ${tile("man", "Manual gaps we fix", (indUse(id).manualGapsWeCanFix || []).map((x) => `• ${x}`).join("<br>"))}
+              ${tile("fit", "Typical plant flow", indUse(id).commonCompanyFlow)}
+            </div>
+            </div>`
+            : ""
+        }
+
+        <div class="grid">
+          <button class="card" data-nav='${JSON.stringify({ page: "uc-list", id })}'>
+            <span class="tag t-top">Use cases</span>
+            <h3 style="margin-top:.4rem;">Where our robot fits</h3>
+            <p>${(indUse(id)?.useCases || []).length} use cases · HIGH / MEDIUM / LOW</p>
+            <div class="arrow">Open use cases →</div>
+          </button>
+          <button class="card" data-nav='${JSON.stringify({ page: "ops", id })}'>
+            <span class="tag t-info">Floor work</span>
+            <h3 style="margin-top:.4rem;">Operations (step by step)</h3>
+            <p>${ind.steps.length} steps — worker / machine / sources / videos</p>
+            <div class="arrow">Open operations →</div>
+          </button>
+          <button class="card" data-nav='${JSON.stringify({ page: "companies", id })}'>
+            <span class="tag t-phase">Prospects</span>
+            <h3 style="margin-top:.4rem;">Companies &amp; revenue</h3>
+            <p>${cos.length} low–mid companies · ${manualish} mostly manual</p>
+            <div class="arrow">Open companies →</div>
+          </button>
+          <button class="card" data-nav='${JSON.stringify({ page: "market", id })}'>
+            <span class="tag t-unk">Market</span>
+            <h3 style="margin-top:.4rem;">Size &amp; sources</h3>
+            <p>${(ind.marketNotes || []).length} market figures with links</p>
+            <div class="arrow">Open →</div>
+          </button>
+          <button class="card" data-nav='${JSON.stringify({ page: "videos", id })}'>
+            <span class="tag t-man">Evidence</span>
+            <h3 style="margin-top:.4rem;">Videos</h3>
+            <p>${(ind.videosLibrary || []).length}+ factory / OEM videos</p>
+            <div class="arrow">Open →</div>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderMarket(id) {
+      const ind = industryById(id);
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: ind.name, go: { page: "industry", id } },
+          { label: "Market", go: { page: "market", id } },
+        ])}
+        <h1>Market notes</h1>
+        <p class="sub">${ind.name}</p>
+        <div class="grid">
+          ${(ind.marketNotes || [])
+            .map(
+              (m) => `
+            <a class="card" href="${m.url}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">
+              <span class="tag ${m.evidence === "VERIFIED" ? "t-auto" : "t-phase"}">${m.evidence}</span>
+              <h3 style="margin-top:.4rem;">${m.claim}</h3>
+              <p>${m.type}</p>
+              <div class="arrow">Open source →</div>
+            </a>`
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    /* ---------- OPS LIST ---------- */
+    function renderOps(id) {
+      const ind = industryById(id);
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: ind.name, go: { page: "industry", id } },
+          { label: "Operations", go: { page: "ops", id } },
+        ])}
+        <h1>Operations</h1>
+        <p class="sub">Each card = one floor step. Green “DHLabs fit” = where our arm belongs.</p>
+        <div class="grid dense">
+          ${ind.steps
+            .map((st) => {
+              const hot = /HIGH/i.test(st.robotFit);
+              return `
+              <button class="card" data-nav='${JSON.stringify({ page: "step", id, n: st.n })}'>
+                <div class="meta" style="margin-top:0;margin-bottom:.4rem;">
+                  <span class="tag t-info">Step ${st.n}</span>
+                  <span class="tag ${autoTag(st.automation)}">${st.automation}</span>
+                  ${hot ? '<span class="tag t-top">DHLabs fit</span>' : ""}
+                </div>
+                <h3>${st.name}</h3>
+                <div class="uc-preview">
+                  <div class="rowline"><b>Today</b><span>${(st.worker || "").slice(0, 80)}${(st.worker || "").length > 80 ? "…" : ""}</span></div>
+                  <div class="rowline"><b>Fits?</b><span>${st.robotFit}</span></div>
+                </div>
+                <div class="arrow">Open step →</div>
+              </button>`;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    /* ---------- STEP DETAIL ---------- */
+    function renderStep(id, n) {
+      const ind = industryById(id);
+      const st = ind.steps.find((s) => s.n === n);
+      if (!st) return `<p class="empty">Step not found.</p>`;
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: ind.name, go: { page: "industry", id } },
+          { label: "Operations", go: { page: "ops", id } },
+          { label: `Step ${n}`, go: { page: "step", id, n } },
+        ])}
+        <div class="meta" style="display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.4rem;">
+          <span class="tag ${autoTag(st.automation)}">${st.automation}</span>
+          <span class="tag t-info">${st.evidence}</span>
+          <span class="tag ${/HIGH/i.test(st.robotFit) ? "t-top" : "t-unk"}">Robot: ${st.robotFit}</span>
+        </div>
+        <h1>${st.n}. ${st.name}</h1>
+        <div class="fit-board" style="margin-top:.85rem;">
+          ${tile("info", "What happens on the floor", st.physical)}
+          ${tile("man", "Operation today (people)", st.worker)}
+          ${tile("info", "Equipment already there", st.equipment)}
+          ${tile(
+            /HIGH/i.test(st.robotFit) ? "fit" : /MEDIUM/i.test(st.robotFit) ? "why" : "no",
+            "Where / whether our robot fits",
+            st.robotFit
+          )}
+          ${tile(
+            /HIGH/i.test(st.robotFit) ? "why" : "info",
+            "Why (automation note)",
+            st.automationNote || st.automation
+          )}
+        </div>
+        <button class="chip" style="margin-bottom:.85rem;" data-nav='${JSON.stringify({ page: "uc-list", id })}'>Jump to industry use cases →</button>
+
+        <div class="panel">
+          <h2>Sources</h2>
+          <div class="links">
+            ${(st.sources || []).length
+              ? st.sources
+                  .map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${s.title}<small>${s.type} · ${s.url}</small></a>`)
+                  .join("")
+              : "<p style='color:var(--muted)'>No separate source on this sub-step — check industry videos.</p>"}
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Videos</h2>
+          <div class="links">
+            ${(st.videos || []).length
+              ? st.videos
+                  .map(
+                    (v) =>
+                      `<a href="${v.url}" target="_blank" rel="noopener">${v.title}<small>${v.shows || ""} · ${v.url}</small></a>`
+                  )
+                  .join("")
+              : "<p style='color:var(--muted)'>See industry video list.</p>"}
+          </div>
+        </div>
+
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;">
+          ${
+            n > 1
+              ? `<button class="chip" data-nav='${JSON.stringify({ page: "step", id, n: n - 1 })}'>← Prev step</button>`
+              : ""
+          }
+          ${
+            n < ind.steps.length
+              ? `<button class="chip" data-nav='${JSON.stringify({ page: "step", id, n: n + 1 })}'>Next step →</button>`
+              : ""
+          }
+        </div>
+      `;
+    }
+
+    /* ---------- COMPANIES ---------- */
+    function renderCompanies(id) {
+      const ind = industryById(id);
+      let list = COMPANIES.filter((c) => c.industry === id);
+      if (coFilter.rev !== "all") list = list.filter((c) => c.revenueBand === coFilter.rev);
+      if (coFilter.auto === "manual") list = list.filter((c) => /MANUAL/i.test(c.automationOverall));
+      if (coFilter.auto === "mixed") list = list.filter((c) => /MIXED/i.test(c.automationOverall));
+      if (coFilter.auto === "auto")
+        list = list.filter((c) => /AUTO/i.test(c.automationOverall) && !/MIXED/i.test(c.automationOverall));
+      if (coFilter.q) {
+        const q = coFilter.q.toLowerCase();
+        list = list.filter((c) =>
+          [c.name, c.hq, c.founders, c.products, ...(c.plants || [])].join(" ").toLowerCase().includes(q)
+        );
+      }
+
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: ind.name, go: { page: "industry", id } },
+          { label: "Companies", go: { page: "companies", id } },
+        ])}
+        <h1>Companies</h1>
+        <p class="sub">${ind.name} · low–mid focus · click a card for full detail</p>
+
+        <input class="search" id="coSearch" type="search" placeholder="Filter by name, city, founder…" value="${coFilter.q.replace(/"/g, "&quot;")}" />
+
+        <div class="filters" id="revFilters">
+          ${[
+            ["all", "All $"],
+            ["1-50M", "$1–50M"],
+            ["50-250M", "$50–250M"],
+            ["250M-1B", "$250M–$1B"],
+            ["unknown-small", "Unknown small"],
+          ]
+            .map(
+              ([v, label]) =>
+                `<button type="button" class="chip ${coFilter.rev === v ? "on" : ""}" data-rev="${v}">${label}</button>`
+            )
+            .join("")}
+        </div>
+        <div class="filters" id="autoFilters">
+          ${[
+            ["all", "All automation"],
+            ["manual", "Mostly manual"],
+            ["mixed", "Mixed"],
+            ["auto", "Mostly auto"],
+          ]
+            .map(
+              ([v, label]) =>
+                `<button type="button" class="chip ${coFilter.auto === v ? "on" : ""}" data-auto="${v}">${label}</button>`
+            )
+            .join("")}
+        </div>
+
+        ${
+          list.length
+            ? `<div class="grid">${list
+                .map(
+                  (c) => `
+              <button class="card" data-nav='${JSON.stringify({ page: "company", id: c.id })}'>
+                <div class="meta" style="margin-top:0;margin-bottom:.4rem;">
+                  <span class="tag ${autoTag(c.automationOverall)}">${c.automationOverall}</span>
+                  <span class="tag ${revTag(c.revenueLabel)}">${c.revenueLabel}</span>
+                </div>
+                <h3>${c.name}</h3>
+                <p><strong>${c.revenue}</strong> · ${c.hq}</p>
+                <p style="margin-top:.25rem;">${c.products}</p>
+                <div class="arrow">Open company →</div>
+              </button>`
+                )
+                .join("")}</div>`
+            : `<p class="empty">No companies match these filters.</p>`
+        }
+      `;
+    }
+
+    /* ---------- COMPANY DETAIL ---------- */
+    function renderCompany(cid) {
+      const c = companyById(cid);
+      if (!c) return `<p class="empty">Company not found.</p>`;
+      const ind = industryById(c.industry);
+      const ad = c.automationDetail || {};
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: ind.name, go: { page: "industry", id: c.industry } },
+          { label: "Companies", go: { page: "companies", id: c.industry } },
+          { label: c.name, go: { page: "company", id: cid } },
+        ])}
+        <div class="meta" style="display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.4rem;">
+          <span class="tag ${autoTag(c.automationOverall)}">${c.automationOverall}</span>
+          <span class="tag ${revTag(c.revenueLabel)}">${c.revenueLabel}</span>
+          <span class="tag t-info">${c.ownership}</span>
+        </div>
+        <h1>${c.name}</h1>
+        <p class="sub">${c.hq}</p>
+
+        <div class="panel">
+          <div class="kv">
+            <div class="row"><b>Revenue</b><span>${c.revenue}<br><small style="color:var(--muted)">${c.revenueNote}</small></span></div>
+            <div class="row"><b>Employees</b><span>${c.employees}</span></div>
+            <div class="row"><b>Founders</b><span>${c.founders}</span></div>
+            <div class="row"><b>Leadership</b><span>${c.leadership}</span></div>
+            <div class="row"><b>Website</b><span><a href="${c.website}" target="_blank" rel="noopener">${c.website}</a></span></div>
+            <div class="row"><b>Phone</b><span>${c.phone || "—"}</span></div>
+            <div class="row"><b>Email</b><span>${c.email || "—"}</span></div>
+            <div class="row"><b>Plants</b><ul>${(c.plants || []).map((p) => `<li>${p}</li>`).join("")}</ul></div>
+            <div class="row"><b>Products</b><p>${c.products}</p></div>
+            <div class="row"><b>Operations</b><ul>${(c.operations || []).map((o) => `<li>${o}</li>`).join("")}</ul></div>
+            <div class="row"><b>Why pick</b><p>${c.whyProspect}</p></div>
+            <div class="row"><b>Buyer persona</b><p>${c.buyerPersona}<br><small style="color:var(--muted)">${c.personalContacts}</small></p></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Automation by stage</h2>
+          <div class="meta" style="margin-top:.25rem;">
+            <span class="tag ${autoTag(ad.primaryProcess)}">Process: ${ad.primaryProcess || "—"}</span>
+            <span class="tag ${autoTag(ad.primaryPack)}">Primary pack: ${ad.primaryPack || "—"}</span>
+            <span class="tag ${autoTag(ad.casePack)}">Case pack: ${ad.casePack || "—"}</span>
+            <span class="tag ${autoTag(ad.palletize)}">Palletize: ${ad.palletize || "—"}</span>
+          </div>
+        </div>
+
+        <div class="fit-board">
+          ${tile("why", "Why this company", c.whyProspect)}
+          ${tile("info", "Buyer / who to talk to", `${c.buyerPersona}<br><small>${c.personalContacts}</small>`)}
+          ${tile(
+            /MANUAL/i.test(c.automationOverall) ? "man" : "info",
+            "Automation today",
+            `Overall: ${c.automationOverall}<br>Process ${ad.primaryProcess || "—"} · Pack ${ad.primaryPack || "—"} · Case ${ad.casePack || "—"} · Pallet ${ad.palletize || "—"}`
+          )}
+          ${tile("fit", "Plant operations", (c.operations || []).map((o) => `• ${o}`).join("<br>"))}
+        </div>
+
+        ${
+          (c.robotFitUseCases || []).length
+            ? `<div class="panel">
+          <h2>Where our robot fits here</h2>
+          <div class="grid">
+            ${c.robotFitUseCases
+              .map((uid) => {
+                const u = indUse(c.industry)?.useCases?.find((x) => x.id === uid);
+                if (!u) return "";
+                const m = mergeUC(u);
+                return `<button class="card" data-nav='${JSON.stringify({
+                  page: "uc",
+                  industry: c.industry,
+                  id: uid,
+                })}'>
+                  <span class="tag ${ucPriorityTag(u.priority)}">${u.priority}</span>
+                  <h3 style="margin-top:.35rem;">${u.name}</h3>
+                  <p style="font-weight:600;color:var(--ink);">${m.oneLiner}</p>
+                  ${ucCardPreview(u)}
+                  <div class="arrow">Open details →</div>
+                </button>`;
+              })
+              .join("")}
+          </div>
+        </div>`
+            : `<div class="panel"><p style="color:var(--muted);font-size:.92rem;">Open industry use cases to map robot fit for this plant type.</p>
+               <button class="chip" data-nav='${JSON.stringify({ page: "uc-list", id: c.industry })}'>Industry use cases →</button></div>`
+        }
+
+        <div class="panel">
+          <h2>Sources</h2>
+          <div class="links">
+            ${(c.sources || [])
+              .map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${s.title}<small>${s.url}</small></a>`)
+              .join("")}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem;">
+          <button class="chip" data-nav='${JSON.stringify({ page: "ops", id: c.industry })}'>Industry operations →</button>
+          <button class="chip" data-nav='${JSON.stringify({ page: "uc-list", id: c.industry })}'>Industry use cases →</button>
+        </div>
+      `;
+    }
+
+    /* ---------- OVERALL USE CASES ---------- */
+    function renderOverallUC() {
+      const o = UC.overallFood;
+      const card = (u) => {
+        const m = mergeUC(u);
+        return `
+        <button class="card" data-nav='${JSON.stringify({ page: "uc-overall", id: u.id })}'>
+          <span class="tag ${ucPriorityTag(u.priority)}">${u.priority}</span>
+          <h3 style="margin-top:.4rem;">${u.name}</h3>
+          <p style="font-weight:600;color:var(--ink);margin-top:.3rem;">${m.oneLiner}</p>
+          ${ucCardPreview(u)}
+          <div class="arrow">Open details →</div>
+        </button>`;
+      };
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: CAT.ui.overallCrumb, go: { page: "overall-uc" } },
+        ])}
+        <h1>${o.title}</h1>
+        <p class="sub">${o.summary}</p>
+
+        <div class="fit-board">
+          ${tile("why", CAT.ui.whyChooseTile, o.whyChooseFoodFirst.map((x) => `• ${x}`).join("<br>"))}
+          ${tile("no", "What we do NOT sell first", o.whyNotPrimaryProcess.map((x) => `• ${x}`).join("<br>"))}
+          ${tile("fit", "How we differentiate", (o.differentiateHowWeWin || []).map((x) => `• ${x}`).join("<br>"))}
+          ${tile("man", "Manual things we fix", (o.manualThingsWeFix || []).map((x) => `• ${x}`).join("<br>"))}
+        </div>
+
+        <div class="panel">
+          <h2>${CAT.ui.everyCompanyFollows}</h2>
+          <div class="fit-board">
+            ${o.highLevelUseCasesAllCompaniesFollow
+              .map((x) => {
+                const tone = /HIGH/i.test(x.robotFit)
+                  ? "fit"
+                  : /MEDIUM/i.test(x.robotFit)
+                    ? "why"
+                    : "no";
+                return tile(
+                  tone,
+                  x.name,
+                  `<span class="tag ${autoTag(x.typicalAutomation)}" style="margin-bottom:.35rem;">${x.typicalAutomation}</span><br>${x.robotFit}`
+                );
+              })
+              .join("")}
+          </div>
+        </div>
+
+        <h2>HIGH potential (build these)</h2>
+        <div class="grid">${o.highPotential.map((u) => card(u)).join("")}</div>
+        <h2 style="margin-top:1.1rem;">MEDIUM</h2>
+        <div class="grid">${o.mediumPotential.map((u) => card(u)).join("")}</div>
+        <h2 style="margin-top:1.1rem;">LOW (not first wave)</h2>
+        <div class="grid">${o.lowPotentialFirstWave.map((u) => card(u)).join("")}</div>
+      `;
+    }
+
+    function findOverallUC(id) {
+      const o = UC.overallFood;
+      return (
+        o.highPotential.find((u) => u.id === id) ||
+        o.mediumPotential.find((u) => u.id === id) ||
+        o.lowPotentialFirstWave.find((u) => u.id === id)
+      );
+    }
+
+    function renderOverallUCDetail(id) {
+      const u = findOverallUC(id);
+      if (!u) return `<p class="empty">Use case not found.</p>`;
+      const m = mergeUC(u);
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: CAT.ui.overallCrumb, go: { page: "overall-uc" } },
+          { label: u.name, go: { page: "uc-overall", id } },
+        ])}
+        <span class="tag ${ucPriorityTag(u.priority)}">${u.priority}</span>
+        ${u.evidence ? `<span class="tag t-info" style="margin-left:.25rem;">${u.evidence}</span>` : ""}
+        <h1 style="margin-top:.4rem;">${u.name}</h1>
+        ${fitBoard(m)}
+        ${
+          u.gripper || u.sensors
+            ? `<div class="fit-board">
+                ${tile("info", "Gripper", u.gripper || "—")}
+                ${tile("info", "Sensors", u.sensors || "—")}
+              </div>`
+            : ""
+        }
+        <div class="panel">
+          <h2>Sources</h2>
+          <div class="links">
+            ${(u.sources || []).length
+              ? u.sources
+                  .map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${s.title}<small>${s.type || ""} · ${s.url}</small></a>`)
+                  .join("")
+              : `<p style='color:var(--muted)'>${CAT.ui.overallSourcesFallback}</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------- INDUSTRY USE CASES ---------- */
+    function renderUCList(id) {
+      const ind = industryById(id);
+      const block = indUse(id);
+      if (!block) return `<p class="empty">No use cases yet.</p>`;
+      const groups = [
+        ["HIGH", block.useCases.filter((u) => u.priority === "HIGH")],
+        ["MEDIUM", block.useCases.filter((u) => u.priority === "MEDIUM")],
+        ["LOW", block.useCases.filter((u) => u.priority === "LOW")],
+      ];
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: ind.name, go: { page: "industry", id } },
+          { label: "Use cases", go: { page: "uc-list", id } },
+        ])}
+        <h1>Use cases — ${ind.name}</h1>
+        <p class="sub">Today → where the robot fits → why → what it does.</p>
+
+        ${industryPitchBoard(id)}
+
+        <div class="fit-board">
+          ${tile("why", "Why this category", block.whyWeChose)}
+          ${tile("man", "Manual gaps", (block.manualGapsWeCanFix || []).map((x) => `• ${x}`).join("<br>"))}
+          ${tile("fit", "Plant flow", block.commonCompanyFlow)}
+        </div>
+
+        ${groups
+          .map(
+            ([label, list]) => `
+          <h2 style="margin-top:1rem;">${label} potential</h2>
+          <div class="grid">
+            ${list
+              .map((u) => {
+                const m = mergeUC(u);
+                return `
+              <button class="card" data-nav='${JSON.stringify({ page: "uc", industry: id, id: u.id })}'>
+                <span class="tag ${ucPriorityTag(u.priority)}">${u.priority}</span>
+                ${u.evidence ? `<span class="tag t-info" style="margin-left:.2rem;">${u.evidence}</span>` : ""}
+                <h3 style="margin-top:.4rem;">${u.name}</h3>
+                <p style="font-weight:600;color:var(--ink);margin-top:.25rem;">${m.oneLiner}</p>
+                ${ucCardPreview(u)}
+                <div class="arrow">Open details →</div>
+              </button>`;
+              })
+              .join("")}
+          </div>`
+          )
+          .join("")}
+      `;
+    }
+
+    function renderUC(industry, uid) {
+      const ind = industryById(industry);
+      const u = indUse(industry)?.useCases.find((x) => x.id === uid);
+      if (!u) return `<p class="empty">Use case not found.</p>`;
+      const m = mergeUC(u);
+      const related = COMPANIES.filter(
+        (c) => c.industry === industry && (c.robotFitUseCases || []).includes(uid)
+      );
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: ind.name, go: { page: "industry", id: industry } },
+          { label: "Use cases", go: { page: "uc-list", id: industry } },
+          { label: u.name, go: { page: "uc", industry, id: uid } },
+        ])}
+        <span class="tag ${ucPriorityTag(u.priority)}">${u.priority}</span>
+        <span class="tag t-info" style="margin-left:.25rem;">${u.evidence || ""}</span>
+        <h1 style="margin-top:.4rem;">${u.name}</h1>
+        ${fitBoard(m)}
+        ${
+          related.length
+            ? `<div class="panel"><h2>Companies where this shows up</h2>
+            <div class="grid dense">
+              ${related
+                .map(
+                  (c) => `
+                <button class="card" data-nav='${JSON.stringify({ page: "company", id: c.id })}'>
+                  <h3>${c.name}</h3>
+                  <p>${c.whyProspect.slice(0, 100)}…</p>
+                  <div class="arrow">Open company →</div>
+                </button>`
+                )
+                .join("")}
+            </div></div>`
+            : ""
+        }
+        <div class="panel">
+          <h2>Sources</h2>
+          <div class="links">
+            ${(u.sources || []).length
+              ? u.sources
+                  .map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${s.title}<small>${s.url}</small></a>`)
+                  .join("")
+              : `<p style='color:var(--muted)'>${CAT.ui.industrySourcesFallback}</p>`}
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:.4rem;">
+          <button class="chip" data-nav='${JSON.stringify({ page: "companies", id: industry })}'>Companies →</button>
+          <button class="chip" data-nav='${JSON.stringify({ page: "ops", id: industry })}'>Operations →</button>
+        </div>
+      `;
+    }
+
+    /* ---------- VIDEOS ---------- */
+    function renderVideos(id) {
+      const ind = industryById(id);
+      const items = [];
+      (ind.videosLibrary || []).forEach((v) => items.push(v));
+      (ind.steps || []).forEach((st) =>
+        (st.videos || []).forEach((v) => items.push({ title: v.title, url: v.url, type: "step", shows: v.shows }))
+      );
+      const seen = new Set();
+      const unique = items.filter((i) => {
+        if (seen.has(i.url)) return false;
+        seen.add(i.url);
+        return true;
+      });
+      return `
+        ${crumb([
+          { label: "Home", go: { page: "home" } },
+          { label: ind.name, go: { page: "industry", id } },
+          { label: "Videos", go: { page: "videos", id } },
+        ])}
+        <h1>Videos</h1>
+        <p class="sub">${ind.name}</p>
+        <div class="grid">
+          ${unique
+            .map(
+              (v) => `
+            <a class="card" href="${v.url}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">
+              <span class="tag t-info">${v.type || "video"}</span>
+              <h3 style="margin-top:.4rem;">${v.title}</h3>
+              <p>${v.shows || ""}</p>
+              <div class="arrow">Open link →</div>
+            </a>`
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    function render() {
+      let html = "";
+      switch (view.page) {
+        case "why":
+          html = renderWhy();
+          break;
+        case "pick":
+          html = renderHome();
+          break;
+        case "overall-uc":
+          html = renderOverallUC();
+          break;
+        case "uc-overall":
+          html = renderOverallUCDetail(view.id);
+          break;
+        case "industry":
+          html = renderIndustry(view.id);
+          break;
+        case "market":
+          html = renderMarket(view.id);
+          break;
+        case "ops":
+          html = renderOps(view.id);
+          break;
+        case "step":
+          html = renderStep(view.id, view.n);
+          break;
+        case "companies":
+          html = renderCompanies(view.id);
+          break;
+        case "company":
+          html = renderCompany(view.id);
+          break;
+        case "videos":
+          html = renderVideos(view.id);
+          break;
+        case "uc-list":
+          html = renderUCList(view.id);
+          break;
+        case "uc":
+          html = renderUC(view.industry, view.id);
+          break;
+        default:
+          html = renderHome();
+      }
+      app().innerHTML = categoryBar() + html;
+      bindCategory(app());
+      bindCrumb(app());
+      bindCards(app());
+
+      if (view.page === "companies") {
+        const search = $("#coSearch");
+        if (search) {
+          search.addEventListener("input", (e) => {
+            coFilter.q = e.target.value;
+            const id = view.id;
+            paintCompanies(id);
+            const s2 = $("#coSearch");
+            if (s2) {
+              s2.focus();
+              s2.selectionStart = s2.selectionEnd = s2.value.length;
+            }
+          });
+        }
+        wireCoFilters(view.id);
+      }
+    }
+
+    function paintCompanies(id) {
+      app().innerHTML = categoryBar() + renderCompanies(id);
+      bindCategory(app());
+      bindCrumb(app());
+      bindCards(app());
+      wireCoFilters(id);
+    }
+
+    function wireCoFilters(id) {
+      $("#revFilters")?.querySelectorAll("[data-rev]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          coFilter.rev = btn.dataset.rev;
+          paintCompanies(id);
+          const s2 = $("#coSearch");
+          if (s2)
+            s2.addEventListener("input", (e) => {
+              coFilter.q = e.target.value;
+              paintCompanies(id);
+            });
+        });
+      });
+      $("#autoFilters")?.querySelectorAll("[data-auto]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          coFilter.auto = btn.dataset.auto;
+          paintCompanies(id);
+        });
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

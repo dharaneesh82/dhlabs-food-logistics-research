@@ -1,0 +1,40 @@
+.footer {
+  background: #0d2137;
+  color: rgba(220, 232, 242, 0.7);
+  padding: 2.5rem 0 2.75rem;
+  border-top: 1px solid rgba(244, 248, 252, 0.08);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.25rem;
+  align-items: end;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: #f4f8fc;
+  margin-bottom: 0.4rem;
+}
+
+.tag {
+  max-width: 42ch;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.meta {
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .meta {
+    text-align: left;
+  }
+}
