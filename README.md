@@ -14,21 +14,25 @@ Internal research and overview site for DHLabs US manufacturing robotics opportu
 ## Links
 
 - **GitHub (public):** https://github.com/dharaneesh82/dhlabs-food-logistics-research
-- **Vercel production:** https://dhlabs-food-logistics-research.vercel.app
+- **Vercel (research browser):** https://dhlabs-food-logistics-research.vercel.app
 
-## Overview site (Vercel)
+## Research browser (Food & Beverage + Logistics)
+
+Deployed from `research/site/` — Category dropdown switches F&B ↔ Logistics.
+
+Local: open [`research/site/index.html`](research/site/index.html) in a browser.
+
+```bash
+npx vercel deploy --prod --cwd research/site
+```
+
+## Overview site (Next.js, optional)
 
 ```bash
 cd website
 npm install
 npm run dev
 ```
-
-Production deploy targets the Next.js app in `website/`.
-
-## Research browser (local)
-
-Open [`research/site/index.html`](research/site/index.html) in a browser. Use the top-right **Category** control to switch Food & Beverage ↔ Logistics.
 
 ## Evidence discipline
 

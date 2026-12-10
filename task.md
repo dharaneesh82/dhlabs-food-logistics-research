@@ -560,8 +560,8 @@ The objective is to find real factories with real operational problems where DHL
 - **Location:** `website/` (Next.js App Router)
 - **Goal:** Brand-first site explaining DHLabs F&B robotics research strategy, candidate sub-industries, methodology, deliverables, and objectives for internal review; deploy to Vercel after feedback.
 - **GitHub:** https://github.com/dharaneesh82/dhlabs-food-logistics-research (public)
-- **Vercel:** https://dhlabs-food-logistics-research.vercel.app
-- **Next:** Connect this repo in the Vercel project Git settings (Root Directory = `website`) so pushes auto-deploy; GitHub App link failed from CLI.
+- **Vercel:** https://dhlabs-food-logistics-research.vercel.app — deploys `research/site/` (F&B + Logistics card browser), not the Next.js overview
+- **Next:** Connect Git in Vercel with Root Directory = `research/site` for auto-deploys on push.
 
 ---
 
