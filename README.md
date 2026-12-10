@@ -11,6 +11,11 @@ Internal research and overview site for DHLabs US manufacturing robotics opportu
 | `research/*.md` | Industry shortlist write-ups |
 | `task.md` | Project brief and task tracker |
 
+## Links
+
+- **GitHub (public):** https://github.com/dharaneesh82/dhlabs-food-logistics-research
+- **Vercel production:** https://dhlabs-food-logistics-research.vercel.app
+
 ## Overview site (Vercel)
 
 ```bash

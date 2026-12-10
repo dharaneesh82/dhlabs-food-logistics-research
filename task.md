@@ -556,9 +556,12 @@ The objective is to find real factories with real operational problems where DHL
 ## Website / Presentation Tasks
 
 ### [2026-12-09] Research overview website (preview before Vercel)
-- **Status:** Complete (local preview; Vercel deploy pending feedback)
+- **Status:** Complete — public GitHub + Vercel production live (2026-12-10)
 - **Location:** `website/` (Next.js App Router)
 - **Goal:** Brand-first site explaining DHLabs F&B robotics research strategy, candidate sub-industries, methodology, deliverables, and objectives for internal review; deploy to Vercel after feedback.
+- **GitHub:** https://github.com/dharaneesh82/dhlabs-food-logistics-research (public)
+- **Vercel:** https://dhlabs-food-logistics-research.vercel.app
+- **Next:** Connect this repo in the Vercel project Git settings (Root Directory = `website`) so pushes auto-deploy; GitHub App link failed from CLI.
 
 ---
 
